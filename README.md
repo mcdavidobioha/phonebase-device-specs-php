@@ -1,3 +1,27 @@
+# Phonebase — Device Specs
+
+A React and TypeScript device catalog. Search by model or chipset, filter by brand, and compare up to three devices across nine specifications. Comparison links restore the selected devices.
+
+The React app uses a small **fictional catalog**. It runs without PHP, an API key, or live requests to GSMArena.
+
+| Device catalog | Side-by-side comparison |
+| --- | --- |
+| ![React device catalog with a search field, brand filter, and six sample phones](docs/screenshots/react-catalog.png) | ![Three selected phones compared across nine specifications](docs/screenshots/react-comparison.png) |
+
+## Run the React app
+
+```bash
+cd device-specs
+npm ci
+npm run dev
+```
+
+Use Node.js 20.19+ (20.x) or 22.12+. For static hosting, run `npm run build` in `device-specs/` and publish the generated `device-specs/dist/` directory.
+
+## Legacy PHP viewer and JSON API
+
+The original PHP app continues to live at the repository root. Its API routes are unchanged.
+
 <p align="center">
   <img src="docs/banner.png" alt="Phonebase — phone specifications from GSMArena as a UI and JSON API" width="100%">
 </p>
