@@ -15,7 +15,7 @@
 
 > **Legacy, 2021.** This is not a phone database: it queries GSMArena live on every request. It is kept as a reference for the scraping + JSON API pattern, not as a maintained service. It still runs: the screenshots below were captured from this codebase on PHP 8.5.
 
-The [React frontend](https://github.com/mcdavidobioha/device-specs-react-typescript) runs from a separate repository and uses this PHP API for the same manufacturer search, model lookup, and spec sheets.
+The [Node.js and TypeScript API port](https://github.com/mcdavidobioha/phonebase-api-nodejs-typescript) can run independently. The [Device Specs React app](https://github.com/mcdavidobioha/device-specs-react-typescript) bundles its own copy of that engine.
 
 ## Screenshots
 
