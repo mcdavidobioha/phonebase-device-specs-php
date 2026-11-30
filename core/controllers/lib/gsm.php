@@ -8,13 +8,17 @@ class Gsm
 {
     public $base_url = 'https://www.gsmarena.com/';
     private $post_api= 'https://api.softhood.net/all/access/oauth/';
+    public $simbol;
+    public $kata;
 
     public function __construct()
     {
         // Include library simple html dom
         require_once("simple_html_dom.php");
-        ini_set('display_errors', 1);
-        ini_set('display_startup_errors', 1);
+        // Log errors instead of printing them: the same class serves JSON endpoints,
+        // and a printed warning corrupts the response body.
+        ini_set('display_errors', 0);
+        ini_set('log_errors', 1);
         error_reporting(E_ALL);
 
         // Fix bug slug symbol
@@ -31,7 +35,7 @@ class Gsm
         $nameArray = array_column($brands['data'], 'title');
         $nameArray = array_map('strtolower', $nameArray);
         $key = array_search(strtolower($q), $nameArray);
-        if ($key) {
+        if ($key !== false) {
             $url = $this->base_url . $brands['data'][$key]['href'];
             $pages = $this->getNavigators($url);
             $pages = array_column($pages['data'], 'href');
@@ -41,20 +45,23 @@ class Gsm
         } else {
             $url = 'https://www.gsmarena.com/results.php3?sQuickSearch=yes&sName=' . urlencode($q);
             $ngecurl = $this->mycurl($url);
-            if ($ngecurl == 'offline') {
+            if ($ngecurl == 'offline' || empty($ngecurl)) {
                 $result["status"] = "error";
                 $result["data"] = array();
             } else {
                 $html = str_get_html($ngecurl);
-                $div = $html->find('div[class=makers]', 0);
-                if ($div->find('li', 0)) {
+                $div = $html ? $html->find('div[class=makers]', 0) : null;
+                if ($div && $div->find('li', 0)) {
                     $result["status"] = "success";
                     foreach ($div->find('li') as $li) {
                         $grid = $li->find('a', 0);
+                        if (!$grid) {
+                            continue;
+                        }
                         $title = $grid->find('span', 0);
                         $slug = str_replace(".php", "", $grid->href);
                         $result["data"][] = array(
-                            "title" => str_replace('<br>', ' ', $title->innertext),
+                            "title" => $title ? str_replace('<br>', ' ', $title->innertext) : $slug,
                             "slug" => str_replace($this->simbol, $this->kata, $slug)
                         );
                     }
@@ -156,30 +163,30 @@ class Gsm
             'status' => null,
         );
         foreach ($pages as $page) {
-            $result = array();
+            $result = array('status' => 'error', 'data' => array());
             $ngecurl = $this->mycurl($page);
-            if ($ngecurl == 'offline') {
-                $result["status"] = "error";
-                $result["data"] = array();
-            } else {
+            if ($ngecurl != 'offline' && !empty($ngecurl)) {
                 $html = str_get_html($ngecurl);
-                $div = $html->find('div[class=makers]', 0);
-                if (!empty($div->find('li', 0))) {
+                $div = $html ? $html->find('div[class=makers]', 0) : null;
+                if ($div && $div->find('li', 0)) {
                     $result["status"] = "success";
                     foreach ($div->find('li') as $li) {
                         $grid = $li->find('a', 0);
+                        if (!$grid) {
+                            continue;
+                        }
                         $title = $grid->find('span', 0);
                         $slug = str_replace(".php", "", $grid->href);
                         $result["data"][] = array(
-                            "title" => str_replace('<br>', ' ', $title->innertext),
+                            "title" => $title ? str_replace('<br>', ' ', $title->innertext) : $slug,
                             "slug" => str_replace($this->simbol, $this->kata, $slug)
                         );
                     }
                 }
             }
-            $products['status'] = ($result["status"] == 'error' || $products["status"] == 'error') ? 'error' : 'success';
             $products['data'] = array_merge($products['data'], $result['data']);
         }
+        $products['status'] = empty($products['data']) ? 'error' : 'success';
         return $products;
     }
 

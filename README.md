@@ -8,10 +8,22 @@
   <img alt="PHP 7.2+" src="https://img.shields.io/badge/PHP-7.2%2B-777BB4?logo=php&logoColor=white">
   <img alt="Composer" src="https://img.shields.io/badge/Composer-managed-885630?logo=composer&logoColor=white">
   <img alt="JSON API" src="https://img.shields.io/badge/API-JSON-38bdf8">
-  <img alt="Status" src="https://img.shields.io/badge/status-archived%20%C2%B7%202021-64748b">
+  <img alt="Status" src="https://img.shields.io/badge/status-2021%20%C2%B7%20legacy-64748b">
 </p>
 
-> **Archived, 2021.** This is not a phone database: it queries GSMArena live on every request. It is kept online as a reference for the scraping + JSON API pattern, not as a maintained service.
+> **Legacy, 2021.** This is not a phone database: it queries GSMArena live on every request. It is kept as a reference for the scraping + JSON API pattern, not as a maintained service. It still runs: the screenshots below were captured from this codebase on PHP 8.5.
+
+## Screenshots
+
+| Home | Brand autocomplete |
+| --- | --- |
+| ![Home page](docs/screenshots/home-desktop.webp) | ![Brand autocomplete](docs/screenshots/brand-autocomplete.webp) |
+
+| Spec sheet | Mobile |
+| --- | --- |
+| ![Samsung Galaxy F70 spec sheet](docs/screenshots/spec-sheet.webp) | ![Mobile home](docs/screenshots/home-mobile.webp) |
+
+Captured from `php -S` with live GSMArena data (November 2026 build, Safari-style Chrome viewport 1440×900 and 390×844).
 
 ## What it is
 
@@ -83,12 +95,31 @@ Detail responses contain `title`, `img`, and spec groups keyed by the GSMArena t
 composer install
 ```
 
-1. Serve the repository root with Apache (a document root, not a subfolder, is assumed by the asset paths).
+1. Serve the repository root with Apache (a document root, not a subfolder, is assumed by the asset paths). For a quick local run, the built-in server is enough:
+
+   ```bash
+   php -S 127.0.0.1:8000 -t .
+   ```
+
 2. Open `/install/` and fill in the application name, tagline and URL.
 3. The wizard writes `../config.json` and redirects to the site root.
-4. `config.json` is empty in this checkout, which is what the installer expects.
+4. `config.json` is empty in this checkout, which is what the installer expects. If you skip the wizard, create it by hand:
+
+   ```json
+   { "sitename": "Phonebase", "tagline": "Phone specifications, fast", "siteurl": "http://127.0.0.1:8000/" }
+   ```
 
 No database is created or needed.
+
+## Compatibility
+
+Verified on **PHP 8.5** with the built-in server. Three small fixes were needed for that:
+
+- Dynamic properties (`$simbol`, `$kata`) are declared, removing PHP 8.2+ deprecation notices.
+- The class logs errors instead of printing them, so warnings no longer corrupt JSON responses.
+- Scraper parsing is null-safe and no longer aborts when a paginated brand page has no `.makers` block; the first brand in the list also matches correctly (`array_search` returning `0` was treated as "not found").
+
+GSMArena keeps changing its markup, so treat any scraper failure as expected bit rot rather than a regression.
 
 ## Dependencies
 
@@ -111,7 +142,7 @@ Vendored (not Composer): `simple_html_dom.php`, Bootstrap 5, jQuery, jQuery UI, 
 ## Security notes
 
 - `CURLOPT_SSL_VERIFYPEER` and `VERIFYHOST` are disabled in the scraper.
-- `display_errors` and `error_reporting(E_ALL)` are enabled in the `Gsm` constructor.
+- Errors are logged, not printed, but nothing rate-limits outbound requests.
 - The installer is reachable until `config.json` exists; it also posts the email/newsletter opt-in to a hard-coded third-party endpoint (`api.softhood.net`).
 - `.htaccess` treats `.html` as PHP, which widens the upload/handler surface if you add file uploads.
 - Vendored `simple_html_dom` is unmaintained.
