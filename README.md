@@ -1,3 +1,5 @@
+# Phonebase — Phone Specifications and JSON API
+
 <p align="center">
   <img src="docs/banner.png" alt="Phonebase — phone specifications from GSMArena as a UI and JSON API" width="100%">
 </p>
@@ -12,6 +14,8 @@
 </p>
 
 > **Legacy, 2021.** This is not a phone database: it queries GSMArena live on every request. It is kept as a reference for the scraping + JSON API pattern, not as a maintained service. It still runs: the screenshots below were captured from this codebase on PHP 8.5.
+
+A separate React and TypeScript comparison interface is available for review in [pull request #1](https://github.com/mcdavidobioha/php-phonebase-device-specs/pull/1). It uses fictional data and does not call the PHP API.
 
 ## Screenshots
 
